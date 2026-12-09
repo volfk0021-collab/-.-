@@ -1,0 +1,31 @@
+from tkinter import *
+from Функции import *
+Answers = []
+c = ns()
+
+# окно
+window = Tk()
+window.title('Викторина')
+window.config(bg='cornsilk3', width=800, height=350)
+window.resizable(False,False)
+
+# Заголовок
+Labe = Label(window, text='Выберите правильный ответ', bg='cornsilk3', font=('Times', 20, 'bold'))
+Labe.place(x=400, y=30, anchor='center')
+
+# Задание
+task = Text(window, width=80, height=10, wrap='word', state='disabled')
+task.place(x=50, y=80)
+
+# Строка для ввода ответа
+answer_entry = Entry(window, width=10)
+answer_entry.place(x=50, y=260)
+
+# Кнопка "ответить"
+Bu = Button(window, text='ответить', command=lambda: otvet_vvod(answer_entry, Answers, clicked, task, Vari), width=12)
+Bu.place(x=120, y=260)
+
+clicked = IntVar()
+Vari = IntVar()
+window.after(10, lambda: run(c, task, clicked, window, Answers, Vari))
+window.mainloop()
