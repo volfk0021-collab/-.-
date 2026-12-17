@@ -1,0 +1,81 @@
+from tkinter import *
+from Функции import *
+Answers = []
+c = ns()
+result = {}
+
+# Стартовое окно
+start = Tk()
+start.title('Вход')
+start.config(bg='cornsilk3', width=400, height=150)
+start.resizable(False, False)
+
+# Заголовок стартового окна
+Label(start, text='Введите никнейм', bg='cornsilk3', font=('Times', 16, 'bold')).place(x=200, y=30, anchor='center')
+
+#Ввод ника
+nick_entry = Entry(start, width=25)
+nick_entry.place(x=200, y=70, anchor='center')
+nick = {'name': None}
+
+# Кнопка старта
+Button(start, text='Начать', command=lambda: Start(nick_entry, nick, start), width=12).place(x=200, y=110, anchor='center')
+
+start.mainloop()
+if nick['name'] is None:
+    raise SystemExit
+
+# окно
+window = Tk()
+window.title('Викторина')
+window.config(bg='cornsilk3', width=800, height=350)
+window.resizable(False,False)
+
+# Заголовок
+Labe = Label(window, text='Выберите правильный ответ', bg='cornsilk3', font=('Times', 20, 'bold'))
+Labe.place(x=400, y=30, anchor='center')
+
+# Задание
+task = Text(window, width=80, height=10, wrap='word', state='disabled')
+task.place(x=50, y=80)
+
+# Строка для ввода ответа
+answer_entry = Entry(window, width=10)
+answer_entry.place(x=50, y=260)
+
+# Кнопка "ответить"
+Bu = Button(window, text='ответить', command=lambda: otvet_vvod(answer_entry, Answers, clicked, task, Vari), width=12)
+Bu.place(x=120, y=260)
+
+clicked = IntVar()
+Vari = IntVar()
+window.after(10, lambda: run(c, task, clicked, window, Answers, Vari, nick, result))
+window.mainloop()
+# Финальное окно
+if 'balli' in result:
+    # Само окно
+    fin = Tk()
+    fin.title('Результаты')
+    fin.config(bg='cornsilk3', width=800, height=350)
+    fin.resizable(False, False)
+
+    # заголовок
+    Label(fin, text='Результаты викторины', bg='cornsilk3', font=('Times', 18, 'bold')).pack(pady=10)
+
+    # таблица
+    txt = Text(fin, width=50, height=14, font=('Courier New', 11))
+    txt.pack(padx=10, pady=5)
+    txt.insert('end', f"{'№':>2}  {'Ваш':>4}  {'Рез':>3}  {'Правильный':>10}\n")
+    txt.insert('end', '-' * 50 + '\n')
+    for i in range(len(result['answers'])):
+        rez = '+' if result['marks'][i].endswith('+') else '-'
+        right = result['answers_god'][i] if rez == '-' else ''
+        txt.insert('end', f"{i+1:>2}  {result['answers'][i]:>4}  {rez:>3}  {right:>10}\n")
+    txt.insert('end', '-' * 50 + '\n')
+    txt.insert('end', f"Итог: {result['balli']}/{len(result['answers'])}\n")
+    txt.config(state='disabled')
+
+    # кнопка
+    Button(fin, text='Закрыть', width=12, command=fin.destroy).pack(pady=10)
+
+    fin.mainloop()
