@@ -1,0 +1,98 @@
+import re
+from tkinter import messagebox
+
+# Стартовое окно
+def Start(nick_entry, nick, start):
+    name = nick_entry.get().strip()
+    if not name:
+        messagebox.showerror('ошибка', 'Введите никнейм')
+        return
+    nick['name'] = name
+    start.destroy()
+
+# начинает работу
+def run(c, task, clicked, window, Answers, Vari, nick, result):
+    for n in range(1, c + 1):
+        vopros(n, task, Vari)
+        clicked.set(0)
+        while clicked.get() == 0:
+            window.wait_variable(clicked)
+    if len(Answers) == c:
+        Balli, marks, answers_god = ball(Answers, nick)
+        result['balli'] = Balli
+        result['marks'] = marks
+        result['answers_god'] = answers_god
+        result['answers'] = list(Answers)
+    window.destroy()
+
+# Считает количество вопросов
+def ns():
+    with open('Викторина.txt', 'r', encoding='utf-8') as f:
+        c = 0
+        for x in f:
+            xy = x.strip()
+            if not xy:
+                continue
+            if xy[0] == '№':
+                c += 1
+    return c
+
+# Выводит вопрос в окно
+def vopros(n, task, Vari):
+    with open('Викторина.txt', 'r', encoding='utf-8') as f:
+        content = f.read()
+        pattern = rf'№{n}\s+(.*?)(?=№\d|\Z)'
+        m = re.search(pattern, content, re.DOTALL)
+        T = m.group(0).strip()
+        lin = [line.strip() for line in T.split('\n') if line.strip()]
+        question_text = lin[0] + '\n\n'
+        for i, a in enumerate(lin[1:], start=1):
+            question_text += f'{a}\n'
+        task.config(state='normal')
+        task.delete('1.0', 'end')
+        task.insert('1.0', question_text)
+        task.config(state='disabled')
+        Vari.set(len(lin[1:]))
+
+# записывает ответы пользователя, валидирует его и меняет вопрос на следующий
+def otvet_vvod(answer_entry, Answers, clicked, task, Vari):
+    A = answer_entry.get()
+    count = Vari.get()
+    try:
+        a = int(A)
+    except:
+        messagebox.showerror('ошибка', 'Некорерктный ввод')
+        clicked.set(0)
+        return
+    if not A:
+        messagebox.showerror('ошибка', 'Некорректный ввод')
+        clicked.set(0)
+        return
+    elif a > count or a <= 0:
+        messagebox.showerror('ошибка', 'Некорректный ввод')
+        clicked.set(0)
+        return
+    else:
+        Answers.append(A)
+        answer_entry.delete(0, 'end')
+        clicked.set(1)
+
+# считает баллы
+def ball(Answers, nick):
+    answers_god =[]
+    Balli = 0
+    with open('ответы.txt', 'r', encoding='utf-8') as g:
+        for line in g:
+            line = line.strip()
+            p = line.split()
+            answers_god.append(p[1])
+    marks = []
+    for i in range(len(Answers)):
+        if Answers[i] == answers_god[i]:
+            Balli += 1
+            marks.append(f'{Answers[i]}+')
+        else:
+            marks.append(f'{Answers[i]}-')
+    with open('Пользователи.txt', 'a', encoding='utf-8') as f:
+        f.write(f"{nick['name']} {Balli}/{len(Answers)} | {' '.join(marks)}\n")
+    return Balli, marks, answers_god
